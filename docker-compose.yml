@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: astro-postgres
+    environment:
+      POSTGRES_DB: astronomy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d astronomy"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: astro-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  etl:
+    build:
+      context: ./pipeline
+      dockerfile: Dockerfile
+    container_name: astro-etl
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/astronomy
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["ingest_stars.py", "--limit", "5000", "--table", "star_catalog"]
+    restart: "no"
+
+volumes:
+  pg_data:
+  pgadmin_data:

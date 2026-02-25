@@ -1,0 +1,21 @@
+# Python / env
+.venv
+__pycache__
+*.pyc
+*.pyo
+
+# Build / packaging
+pip-wheel-metadata/
+*.egg-info
+
+# IDE / vcs
+.vscode
+.git
+
+# Data / outputs (don't send large data files to build)
+*.parquet
+out/
+data/
+
+# Secrets / env
+.env
